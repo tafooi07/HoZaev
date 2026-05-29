@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hozalar's Equipment — Профессиональное оборудование</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cyan: #13B3F8;
+    --cyan-dark: #0A9FD9;
+    --cyan-darker: #0885B8;
+    --charcoal: #222228;
+    --charcoal-dark: #2A2A31;
+    --gray: #555558;
+    --gray-mid: #8D8D8D;
+    --red: #FF4F64;
+    --white: #FFFFFF;
+    --off-white: #F8F8FC;
+    --surface: #F3F4F7;
+    --border: #E8E9ED;
+    --shadow: rgba(34,34,40,0.08);
+    --font: "Golos Text", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font);
+    color: var(--gray);
+    background: var(--white);
+    line-height: 1.5;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── Custom cursor ── */
+  #cursor {
+    position: fixed; top: 0; left: 0; width: 12px; height: 12px;
+    background: var(--cyan); border-radius: 50%; pointer-events: none;
+    z-index: 9999; transform: translate(-50%,-50%);
+    transition: width .2s, height .2s, background .2s;
+  }
+  #cursor-ring {
+    position: fixed; top: 0; left: 0; width: 36px; height: 36px;
+    border: 1.5px solid var(--cyan); border-radius: 50%; pointer-events: none;
+    z-index: 9998; transform: translate(-50%,-50%);
+    transition: transform .12s ease-out, width .2s, height .2s, opacity .2s;
+    opacity: 0.5;
+  }
+  body:hover #cursor { opacity: 1; }
+
+  /* ── Particles canvas ── */
+  #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+
+  /* ── Layout ── */
+  .container { max-width: 1440px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── Header ── */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    transition: box-shadow .3s;
+  }
+  header.scrolled { box-shadow: var(--shadow) 0px 5px 30px 0px; }
+  .header-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px; gap: 32px;
+  }
+  .logo {
+    font-size: 22px; font-weight: 700; color: var(--charcoal);
+    text-decoration: none; letter-spacing: -0.5px; cursor: none;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo span { color: var(--cyan); }
+  .logo-dot { width: 8px; height: 8px; background: var(--cyan); border-radius: 50%; display: inline-block; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.7} }
+
+  nav { display: flex; align-items: center; gap: 32px; }
+  .nav-link {
+    font-size: 16px; color: var(--gray); text-decoration: none;
+    padding: 4px 0; border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s; cursor: none;
+    position: relative;
+  }
+  .nav-link::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 2px;
+    background: var(--cyan); transition: width .25s ease;
+  }
+  .nav-link:hover { color: var(--cyan); }
+  .nav-link:hover::after { width: 100%; }
+  .nav-link.active { color: var(--cyan); }
+  .nav-link.active::after { width: 100%; }
+
+  .btn-primary {
+    background: var(--cyan); color: #fff; border: 1px solid var(--cyan);
+    border-radius: 6px; padding: 0 20px; height: 44px; font-size: 15px; font-weight: 500;
+    font-family: var(--font); cursor: none; transition: background .2s, border-color .2s, box-shadow .2s;
+    display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  }
+  .btn-primary:hover { background: var(--cyan-dark); border-color: var(--cyan-dark); }
+  .btn-primary:active { background: var(--cyan-darker); }
+  .btn-primary:focus { box-shadow: 0 0 0 3px rgba(19,179,248,0.2); outline: none; }
+
+  .hamburger {
+    display: none; background: transparent; border: none; font-size: 28px;
+    color: var(--charcoal); cursor: none; padding: 8px; border-radius: 6px;
+    transition: background .2s;
+  }
+  .hamburger:hover { background: var(--surface); }
+
+  /* ── Pages ── */
+  .page { display: none; padding-top: 64px; min-height: 100vh; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ── PAGE 1: ГЛАВНАЯ ── */
+  .hero {
+    background: linear-gradient(135deg, var(--charcoal) 0%, #2A2A40 50%, #1a1a25 100%);
+    min-height: calc(100vh - 64px); display: flex; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg-grid {
+    position: absolute; inset: 0; opacity: 0.05;
+    background-image: linear-gradient(var(--cyan) 1px, transparent 1px),
+      linear-gradient(90deg, var(--cyan) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from{background-position:0 0} to{background-position:48px 48px} }
+
+  .hero-content { position: relative; z-index: 2; max-width: 680px; }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(19,179,248,0.15); border: 1px solid rgba(19,179,248,0.3);
+    border-radius: 4px; padding: 4px 12px; font-size: 13px; color: var(--cyan);
+    margin-bottom: 24px; animation: fadeInUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(32px, 5vw, 56px); font-weight: 700; color: #fff;
+    line-height: 1.15; margin-bottom: 20px;
+    animation: fadeInUp 0.7s ease 0.1s both;
+  }
+  .hero h1 em { color: var(--cyan); font-style: normal; }
+  .hero p {
+    font-size: 17px; color: rgba(255,255,255,0.7); line-height: 26px;
+    margin-bottom: 36px; max-width: 520px;
+    animation: fadeInUp 0.7s ease 0.2s both;
+  }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeInUp 0.7s ease 0.3s both; }
+  .btn-outline-white {
+    background: transparent; color: #fff; border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 6px; padding: 0 20px; height: 44px; font-size: 15px; font-weight: 400;
+    font-family: var(--font); cursor: none; transition: background .2s, border-color .2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-outline-white:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.6); }
+
+  .hero-stats {
+    display: flex; gap: 40px; margin-top: 56px; padding-top: 40px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    animation: fadeInUp 0.7s ease 0.4s both;
+  }
+  .stat-item { }
+  .stat-num { font-size: 32px; font-weight: 700; color: var(--cyan); line-height: 1; }
+  .stat-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  .hero-visual {
+    position: absolute; right: 0; top: 0; bottom: 0; width: 45%;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none;
+  }
+  .hero-gear {
+    width: 360px; height: 360px; position: relative;
+    animation: heroGearSpin 25s linear infinite;
+  }
+  @keyframes heroGearSpin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+  @keyframes fadeInUp {
+    from { opacity:0; transform:translateY(24px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* Features section */
+  .section { padding: 80px 0; }
+  .section-title { font-size: 32px; font-weight: 500; color: var(--charcoal); line-height: 40px; margin-bottom: 8px; }
+  .section-sub { font-size: 16px; color: var(--gray); margin-bottom: 48px; }
+
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .feature-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 32px 24px; transition: box-shadow .3s, transform .3s, border-color .3s;
+    cursor: none; position: relative; overflow: hidden;
+  }
+  .feature-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--cyan); transform: scaleX(0); transform-origin: left;
+    transition: transform .3s ease;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+  .feature-card:hover {
+    box-shadow: var(--shadow) 0px 5px 30px 0px; transform: translateY(-4px);
+    border-color: rgba(19,179,248,0.3);
+  }
+  .feature-icon {
+    width: 48px; height: 48px; background: rgba(19,179,248,0.1); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+    font-size: 22px; transition: background .3s, transform .3s;
+  }
+  .feature-card:hover .feature-icon { background: rgba(19,179,248,0.2); transform: scale(1.1); }
+  .feature-title { font-size: 17px; font-weight: 500; color: var(--charcoal); margin-bottom: 8px; }
+  .feature-desc { font-size: 15px; color: var(--gray); line-height: 22px; }
+
+  /* ── PAGE 2: КАТАЛОГ ── */
+  .catalog-header {
+    background: var(--charcoal); padding: 48px 0; position: relative; overflow: hidden;
+  }
+  .catalog-header h1 { font-size: 32px; font-weight: 500; color: #fff; margin-bottom: 8px; }
+  .catalog-header p { font-size: 16px; color: rgba(255,255,255,0.6); }
+
+  .catalog-toolbar {
+    display: flex; align-items: center; gap: 16px; padding: 24px 0;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .search-wrap {
+    display: flex; align-items: center; background: var(--white);
+    border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
+    flex: 1; min-width: 240px; transition: border-color .2s, box-shadow .2s;
+  }
+  .search-wrap:focus-within { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(19,179,248,0.1); }
+  .search-wrap input {
+    flex: 1; border: none; outline: none; padding: 10px 16px;
+    font-family: var(--font); font-size: 15px; color: var(--charcoal); cursor: none;
+  }
+  .search-wrap button {
+    background: var(--cyan); border: none; color: #fff; padding: 0 16px; height: 44px;
+    cursor: none; transition: background .2s; font-family: var(--font);
+  }
+  .search-wrap button:hover { background: var(--cyan-dark); }
+
+  .filter-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    padding: 0 16px; height: 44px; font-family: var(--font); font-size: 14px;
+    color: var(--charcoal); cursor: none; transition: background .2s, border-color .2s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .filter-btn:hover { background: var(--border); }
+  .filter-btn.active { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+
+  .catalog-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px; padding: 40px 0;
+  }
+  .product-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden; cursor: none; transition: box-shadow .3s, transform .3s;
+    animation: cardIn 0.4s ease both;
+  }
+  @keyframes cardIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+  .product-card:hover { box-shadow: var(--shadow) 0px 5px 30px 0px; transform: translateY(-4px); }
+  .product-img {
+    height: 200px; background: var(--surface); display: flex; align-items: center;
+    justify-content: center; font-size: 56px; position: relative; overflow: hidden;
+    transition: transform .4s;
+  }
+  .product-card:hover .product-img { transform: scale(1.03); }
+  .product-img .badge-new {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--cyan); color: #fff; font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .product-img .badge-sale {
+    position: absolute; top: 12px; right: 12px;
+    background: var(--red); color: #fff; font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 4px;
+  }
+  .product-body { padding: 20px; }
+  .product-cat { font-size: 12px; color: var(--cyan); font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .product-name { font-size: 16px; font-weight: 500; color: var(--charcoal); margin-bottom: 8px; line-height: 22px; }
+  .product-desc { font-size: 13px; color: var(--gray); line-height: 18px; margin-bottom: 16px; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-size: 20px; font-weight: 600; color: var(--charcoal); }
+  .product-price span { font-size: 13px; font-weight: 400; color: var(--gray-mid); }
+
+  /* ── PAGE 3: О НАС ── */
+  .about-hero {
+    background: linear-gradient(135deg, var(--off-white) 0%, var(--surface) 100%);
+    padding: 80px 0; position: relative; overflow: hidden;
+  }
+  .about-hero::before {
+    content: ''; position: absolute; right: -80px; top: -80px;
+    width: 400px; height: 400px; border-radius: 50%;
+    background: rgba(19,179,248,0.08); animation: floatOrb 8s ease-in-out infinite;
+  }
+  @keyframes floatOrb { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-20px,20px)} }
+  .about-hero h1 { font-size: 40px; font-weight: 600; color: var(--charcoal); margin-bottom: 16px; }
+  .about-hero p { font-size: 17px; color: var(--gray); line-height: 26px; max-width: 580px; }
+
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 80px 0; }
+  .about-visual {
+    background: var(--charcoal); border-radius: 6px; padding: 40px;
+    display: flex; flex-direction: column; gap: 24px; position: relative; overflow: hidden;
+  }
+  .about-visual::before {
+    content: ''; position: absolute; bottom: -60px; right: -60px; width: 200px; height: 200px;
+    border-radius: 50%; background: rgba(19,179,248,0.1);
+  }
+  .about-stat-row { display: flex; gap: 32px; flex-wrap: wrap; }
+  .about-stat { flex: 1; min-width: 100px; }
+  .about-stat-num { font-size: 40px; font-weight: 700; color: var(--cyan); line-height: 1; }
+  .about-stat-label { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 6px; }
+
+  .team-section { padding: 80px 0; background: var(--off-white); }
+  .team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .team-card {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 32px 24px; text-align: center; cursor: none;
+    transition: box-shadow .3s, transform .3s;
+  }
+  .team-card:hover { box-shadow: var(--shadow) 0px 5px 30px 0px; transform: translateY(-4px); }
+  .team-avatar {
+    width: 80px; height: 80px; border-radius: 50%; background: var(--surface);
+    display: flex; align-items: center; justify-content: center; font-size: 36px;
+    margin: 0 auto 16px; border: 3px solid var(--border);
+    transition: border-color .3s, transform .3s;
+  }
+  .team-card:hover .team-avatar { border-color: var(--cyan); transform: scale(1.08); }
+  .team-name { font-size: 17px; font-weight: 500; color: var(--charcoal); margin-bottom: 4px; }
+  .team-role { font-size: 13px; color: var(--cyan); margin-bottom: 12px; }
+  .team-bio { font-size: 14px; color: var(--gray); line-height: 20px; }
+
+  /* ── PAGE 4: КОНТАКТЫ ── */
+  .contacts-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; padding: 80px 0; align-items: start; }
+
+  .contact-info-block { }
+  .contact-info-block h2 { font-size: 32px; font-weight: 500; color: var(--charcoal); margin-bottom: 8px; }
+  .contact-info-block p { font-size: 16px; color: var(--gray); margin-bottom: 40px; line-height: 24px; }
+
+  .contact-items { display: flex; flex-direction: column; gap: 24px; margin-bottom: 40px; }
+  .contact-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 20px; background: var(--surface); border-radius: 6px;
+    cursor: none; transition: background .2s, transform .2s;
+  }
+  .contact-item:hover { background: var(--border); transform: translateX(4px); }
+  .contact-icon {
+    width: 44px; height: 44px; background: rgba(19,179,248,0.1); border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    flex-shrink: 0; transition: background .2s;
+  }
+  .contact-item:hover .contact-icon { background: rgba(19,179,248,0.2); }
+  .contact-label { font-size: 12px; color: var(--gray-mid); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .contact-value { font-size: 16px; color: var(--charcoal); font-weight: 500; }
+
+  .contact-form-block {
+    background: var(--white); border: 1px solid var(--border); border-radius: 6px;
+    padding: 40px; box-shadow: var(--shadow) 0px 5px 30px 0px;
+  }
+  .contact-form-block h3 { font-size: 22px; font-weight: 500; color: var(--charcoal); margin-bottom: 24px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 13px; color: var(--gray); margin-bottom: 8px; }
+  .form-input {
+    width: 100%; height: 44px; background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0 16px; font-family: var(--font); font-size: 15px;
+    color: var(--charcoal); outline: none; transition: border-color .2s, box-shadow .2s;
+    cursor: none;
+  }
+  .form-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(19,179,248,0.1); }
+  .form-input::placeholder { color: var(--gray-mid); }
+  .form-textarea {
+    width: 100%; min-height: 120px; background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 12px 16px; font-family: var(--font); font-size: 15px;
+    color: var(--charcoal); outline: none; resize: vertical;
+    transition: border-color .2s, box-shadow .2s; cursor: none;
+  }
+  .form-textarea:focus { border-color: var(--cyan); box-shadow: 0 0 0 2px rgba(19,179,248,0.1); }
+  .form-textarea::placeholder { color: var(--gray-mid); }
+  .form-success {
+    display: none; background: rgba(19,179,248,0.08); border: 1px solid rgba(19,179,248,0.3);
+    border-radius: 6px; padding: 16px; text-align: center; color: var(--cyan);
+    font-size: 15px; margin-top: 16px; animation: fadeInUp 0.4s ease;
+  }
+
+  /* ── Typed effect ── */
+  .typed-cursor { color: var(--cyan); animation: blink .7s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* ── Scroll reveal ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── Ripple ── */
+  .ripple-container { position: relative; overflow: hidden; }
+  .ripple {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.3); transform: scale(0);
+    animation: rippleAnim 0.6s linear; pointer-events: none;
+  }
+  @keyframes rippleAnim { to{transform:scale(4);opacity:0} }
+
+  /* ── Keyboard hint ── */
+  .keyboard-hint {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--charcoal); color: #fff; font-size: 13px; padding: 8px 20px;
+    border-radius: 6px; z-index: 200; opacity: 0; transition: opacity .3s;
+    pointer-events: none; white-space: nowrap;
+  }
+  .keyboard-hint.show { opacity: 1; }
+  .kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,0.15); border-radius: 3px;
+    padding: 1px 6px; font-size: 12px; margin: 0 3px;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--charcoal); color: rgba(255,255,255,0.6);
+    padding: 48px 0 32px; position: relative; z-index: 1;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 40px; }
+  .footer-brand .logo { color: #fff; margin-bottom: 12px; display: block; }
+  .footer-brand p { font-size: 14px; line-height: 20px; }
+  .footer-col h4 { font-size: 14px; font-weight: 500; color: #fff; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .footer-link {
+    display: block; font-size: 14px; color: rgba(255,255,255,0.6);
+    text-decoration: none; margin-bottom: 8px; cursor: none;
+    transition: color .2s;
+  }
+  .footer-link:hover { color: var(--cyan); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: gap; }
+  .footer-copy { font-size: 13px; }
+
+  /* ── Tooltip ── */
+  .tooltip-wrap { position: relative; display: inline-block; }
+  .tooltip-text {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    background: var(--charcoal); color: #fff; font-size: 12px; padding: 4px 10px;
+    border-radius: 4px; white-space: nowrap; opacity: 0; pointer-events: none;
+    transition: opacity .2s; z-index: 999;
+  }
+  .tooltip-wrap:hover .tooltip-text { opacity: 1; }
+
+  /* ── Floating particles ── */
+  .floating-shapes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .shape {
+    position: absolute; border-radius: 50%;
+    background: rgba(19,179,248,0.06); animation: floatShape linear infinite;
+  }
+  @keyframes floatShape { 0%{transform:translateY(0) rotate(0)} 100%{transform:translateY(-100vh) rotate(360deg)} }
+
+  /* ── Mobile nav ── */
+  .mobile-nav {
+    position: fixed; top: 64px; left: 0; right: 0; background: var(--white);
+    border-bottom: 1px solid var(--border); padding: 16px 32px;
+    display: none; flex-direction: column; gap: 4px; z-index: 99;
+    box-shadow: var(--shadow) 0px 5px 30px 0px;
+  }
+  .mobile-nav.open { display: flex; }
+  .mobile-nav .nav-link { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .mobile-nav .nav-link:last-child { border-bottom: none; }
+
+  /* Responsive */
+  @media (max-width: 1199px) {
+    .container { padding: 0 24px; }
+    .features-grid { grid-template-columns: repeat(2, 1fr); }
+    .team-grid { grid-template-columns: repeat(2, 1fr); }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 767px) {
+    .container { padding: 0 16px; }
+    nav { display: none; }
+    .hamburger { display: block; }
+    .features-grid { grid-template-columns: 1fr; }
+    .about-grid { grid-template-columns: 1fr; }
+    .contacts-layout { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+    .hero-stats { gap: 24px; flex-wrap: wrap; }
+    .hero-visual { display: none; }
+    .btn-primary { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="particles"></canvas>
+
+<div class="keyboard-hint" id="kbHint">
+  Используйте <span class="kbd">1</span><span class="kbd">2</span><span class="kbd">3</span><span class="kbd">4</span> для навигации между страницами
+</div>
+
+<!-- HEADER -->
+<header id="mainHeader">
+  <div class="container">
+    <div class="header-inner">
+      <a href="#" class="logo" onclick="showPage('home'); return false;">
+        <span class="logo-dot"></span>
+        Hozalar's <span>Equipment</span>
+      </a>
+      <nav id="desktopNav">
+        <a href="#" class="nav-link active" data-page="home" onclick="showPage('home'); return false;">Главная</a>
+        <a href="#" class="nav-link" data-page="catalog" onclick="showPage('catalog'); return false;">Каталог</a>
+        <a href="#" class="nav-link" data-page="about" onclick="showPage('about'); return false;">О нас</a>
+        <a href="#" class="nav-link" data-page="contacts" onclick="showPage('contacts'); return false;">Контакты</a>
+      </nav>
+      <button class="btn-primary ripple-container" onclick="showPage('contacts'); return false;">
+        Получить консультацию
+      </button>
+      <button class="hamburger" id="hamburgerBtn" aria-label="Меню">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="#" class="nav-link" onclick="showPage('home'); closeMobileNav(); return false;">Главная</a>
+  <a href="#" class="nav-link" onclick="showPage('catalog'); closeMobileNav(); return false;">Каталог</a>
+  <a href="#" class="nav-link" onclick="showPage('about'); closeMobileNav(); return false;">О нас</a>
+  <a href="#" class="nav-link" onclick="showPage('contacts'); closeMobileNav(); return false;">Контакты</a>
+</div>
+
+<!-- ═══════════ PAGE 1: ГЛАВНАЯ ═══════════ -->
+<div class="page active" id="page-home">
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="floating-shapes" id="heroShapes"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">⚙️ Профессиональное оборудование</div>
+        <h1>Оборудование для<br><em id="typedText"></em><span class="typed-cursor">|</span></h1>
+        <p>Hozalar's Equipment — ваш надёжный партнёр в поставке профессионального промышленного и хозяйственного оборудования в Нальчике и Кабардино-Балкарской Республике.</p>
+        <div class="hero-actions">
+          <button class="btn-primary ripple-container" onclick="showPage('catalog')">
+            🗂 Смотреть каталог
+          </button>
+          <button class="btn-outline-white" onclick="showPage('contacts')">
+            Связаться с нами →
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-num" data-count="1200">0</div>
+            <div class="stat-label">единиц оборудования</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" data-count="8">0</div>
+            <div class="stat-label">лет на рынке</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num" data-count="340">0</div>
+            <div class="stat-label">постоянных клиентов</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg class="hero-gear" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" opacity="0.15">
+        <circle cx="100" cy="100" r="60" stroke="#13B3F8" stroke-width="4"/>
+        <circle cx="100" cy="100" r="30" stroke="#13B3F8" stroke-width="3"/>
+        <path d="M100 10 L110 35 L90 35 Z" fill="#13B3F8"/>
+        <path d="M100 190 L110 165 L90 165 Z" fill="#13B3F8"/>
+        <path d="M10 100 L35 110 L35 90 Z" fill="#13B3F8"/>
+        <path d="M190 100 L165 110 L165 90 Z" fill="#13B3F8"/>
+        <path d="M25 25 L48 48" stroke="#13B3F8" stroke-width="8" stroke-linecap="round"/>
+        <path d="M175 175 L152 152" stroke="#13B3F8" stroke-width="8" stroke-linecap="round"/>
+        <path d="M175 25 L152 48" stroke="#13B3F8" stroke-width="8" stroke-linecap="round"/>
+        <path d="M25 175 L48 152" stroke="#13B3F8" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="section" style="background: var(--off-white);">
+    <div class="container">
+      <div class="reveal">
+        <p class="section-sub" style="color:var(--cyan);font-weight:500;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Почему выбирают нас</p>
+        <h2 class="section-title">Преимущества работы<br>с Hozalar's Equipment</h2>
+        <p class="section-sub">Мы предоставляем полный спектр решений для вашего бизнеса</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">🏭</div>
+          <div class="feature-title">Широкий ассортимент</div>
+          <div class="feature-desc">Более 1200 наименований промышленного и хозяйственного оборудования от ведущих производителей.</div>
+        </div>
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">🚚</div>
+          <div class="feature-title">Быстрая доставка</div>
+          <div class="feature-desc">Доставка по Нальчику и всей Кабардино-Балкарии. Срок — от 1 рабочего дня.</div>
+        </div>
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">🛠</div>
+          <div class="feature-title">Техническая поддержка</div>
+          <div class="feature-desc">Консультации специалистов, помощь в подборе оборудования и постпродажное обслуживание.</div>
+        </div>
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">📋</div>
+          <div class="feature-title">Работа с юрлицами</div>
+          <div class="feature-desc">Полный пакет документов, счета-фактуры, договоры поставки и гарантийные обязательства.</div>
+        </div>
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">💰</div>
+          <div class="feature-title">Конкурентные цены</div>
+          <div class="feature-desc">Прямые поставки от производителей позволяют предлагать лучшие цены на рынке.</div>
+        </div>
+        <div class="feature-card reveal ripple-container">
+          <div class="feature-icon">🔒</div>
+          <div class="feature-title">Гарантия качества</div>
+          <div class="feature-desc">Всё оборудование сертифицировано и прошло проверку качества перед поставкой клиентам.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section style="background: var(--charcoal); padding: 64px 0; position:relative;overflow:hidden;">
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(19,179,248,0.05),transparent);animation:shimmer 4s infinite;"></div>
+    <style>@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}</style>
+    <div class="container" style="text-align:center;position:relative;z-index:1;">
+      <div class="reveal">
+        <h2 style="font-size:32px;font-weight:500;color:#fff;margin-bottom:12px;">Готовы начать сотрудничество?</h2>
+        <p style="font-size:16px;color:rgba(255,255,255,0.6);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto;">Свяжитесь с нами сегодня и получите персональное предложение для вашего бизнеса</p>
+        <button class="btn-primary ripple-container" style="font-size:16px;padding:0 32px;height:52px;" onclick="showPage('contacts')">
+          Оставить заявку ➜
+        </button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ PAGE 2: КАТАЛОГ ═══════════ -->
+<div class="page" id="page-catalog">
+  <div class="catalog-header">
+    <div class="floating-shapes" id="catalogShapes"></div>
+    <div class="container" style="position:relative;z-index:1;">
+      <p style="font-size:13px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Наша продукция</p>
+      <h1 style="font-size:36px;font-weight:600;color:#fff;margin-bottom:8px;">Каталог оборудования</h1>
+      <p style="font-size:16px;color:rgba(255,255,255,0.6);">Профессиональная техника и инструменты для любых задач</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="catalog-toolbar">
+      <div class="search-wrap">
+        <input type="text" id="catalogSearch" placeholder="Поиск по каталогу..." oninput="filterCatalog()">
+        <button onclick="filterCatalog()">🔍</button>
+      </div>
+      <button class="filter-btn active" onclick="filterByCategory('all', this)">Все</button>
+      <button class="filter-btn" onclick="filterByCategory('industrial', this)">Промышленное</button>
+      <button class="filter-btn" onclick="filterByCategory('tool', this)">Инструменты</button>
+      <button class="filter-btn" onclick="filterByCategory('storage', this)">Складское</button>
+      <button class="filter-btn" onclick="filterByCategory('cleaning', this)">Клининг</button>
+    </div>
+    <div class="catalog-grid" id="catalogGrid"></div>
+  </div>
+</div>
+
+<!-- ═══════════ PAGE 3: О НАС ═══════════ -->
+<div class="page" id="page-about">
+  <div class="about-hero">
+    <div class="container">
+      <div class="reveal">
+        <p style="font-size:13px;color:var(--cyan);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Наша история</p>
+        <h1>Hozalar's Equipment —<br>надёжность с 2016 года</h1>
+        <p style="margin-top:16px;">Мы начали как небольшая компания в Нальчике и за 8 лет выросли в одного из ведущих поставщиков профессионального оборудования в КБР. Наша миссия — обеспечивать бизнес и частных клиентов качественной техникой по честным ценам.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="about-grid">
+      <div class="reveal">
+        <p style="font-size:13px;color:var(--cyan);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">О компании</p>
+        <h2 style="font-size:28px;font-weight:500;color:var(--charcoal);margin-bottom:16px;">Профессионализм в каждой детали</h2>
+        <p style="font-size:16px;color:var(--gray);line-height:26px;margin-bottom:16px;">Hozalar's Equipment специализируется на поставке промышленного, складского и хозяйственного оборудования. Мы работаем как с крупными предприятиями, так и с малым бизнесом и частными клиентами.</p>
+        <p style="font-size:16px;color:var(--gray);line-height:26px;margin-bottom:32px;">Наши эксперты помогут подобрать оптимальное оборудование под ваши задачи и бюджет, организуют доставку и обеспечат сервисное обслуживание.</p>
+        <button class="btn-primary ripple-container" onclick="showPage('contacts')">Связаться с нами</button>
+      </div>
+      <div class="about-visual reveal">
+        <div class="about-stat-row">
+          <div class="about-stat">
+            <div class="about-stat-num" data-count="8">0</div>
+            <div class="about-stat-label">лет опыта</div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-num" data-count="340">0</div>
+            <div class="about-stat-label">клиентов</div>
+          </div>
+        </div>
+        <div class="about-stat-row">
+          <div class="about-stat">
+            <div class="about-stat-num" data-count="1200">0</div>
+            <div class="about-stat-label">позиций в каталоге</div>
+          </div>
+          <div class="about-stat">
+            <div class="about-stat-num" data-count="98">0</div>
+            <div class="about-stat-label">% довольных клиентов</div>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);">
+          <p style="font-size:14px;color:rgba(255,255,255,0.5);line-height:20px;">📍 ул. Шогенова, 50, Нальчик, КБР<br>📞 8 928 719-80-73</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="team-section">
+    <div class="container">
+      <div class="reveal" style="text-align:center;margin-bottom:48px;">
+        <p style="font-size:13px;color:var(--cyan);font-weight:500;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Наша команда</p>
+        <h2 class="section-title">Люди, которым доверяют</h2>
+      </div>
+      <div class="team-grid">
+        <div class="team-card reveal">
+          <div class="team-avatar">👨‍💼</div>
+          <div class="team-name">Азамат Хозаев</div>
+          <div class="team-role">Генеральный директор</div>
+          <div class="team-bio">Основатель компании. Более 12 лет в сфере промышленного оборудования. Строит долгосрочные партнёрства.</div>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-avatar">👩‍💼</div>
+          <div class="team-name">Лариса Кумыкова</div>
+          <div class="team-role">Менеджер по продажам</div>
+          <div class="team-bio">Эксперт по подбору оборудования. Помогает клиентам найти оптимальное решение для любых задач.</div>
+        </div>
+        <div class="team-card reveal">
+          <div class="team-avatar">👨‍🔧</div>
+          <div class="team-name">Руслан Темиров</div>
+          <div class="team-role">Технический специалист</div>
+          <div class="team-bio">Отвечает за техническую документацию, монтаж и сервисное обслуживание поставленного оборудования.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════ PAGE 4: КОНТАКТЫ ═══════════ -->
+<div class="page" id="page-contacts">
+  <div style="background:var(--charcoal);padding:48px 0;">
+    <div class="container">
+      <p style="font-size:13px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Свяжитесь с нами</p>
+      <h1 style="font-size:36px;font-weight:600;color:#fff;margin-bottom:8px;">Контакты</h1>
+      <p style="font-size:16px;color:rgba(255,255,255,0.6);">Мы всегда рады ответить на ваши вопросы</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="contacts-layout">
+      <div class="contact-info-block reveal">
+        <h2>Наши контакты</h2>
+        <p>Обращайтесь любым удобным способом — мы ответим в течение рабочего дня.</p>
+        <div class="contact-items">
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div>
+              <div class="contact-label">Адрес</div>
+              <div class="contact-value">ул. Шогенова, 50, Нальчик,<br>Кабардино-Балкарская Респ.</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div>
+              <div class="contact-label">Телефон</div>
+              <div class="contact-value">8 928 719-80-73</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕐</div>
+            <div>
+              <div class="contact-label">Режим работы</div>
+              <div class="contact-value">Пн–Пт: 9:00 – 18:00<br>Сб: 10:00 – 15:00</div>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-value">info@hozalar-equipment.ru</div>
+            </div>
+          </div>
+        </div>
+        <!-- Mini map placeholder -->
+        <div style="background:var(--surface);border-radius:6px;height:200px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);font-size:14px;color:var(--gray-mid);flex-direction:column;gap:8px;" id="mapInteractive">
+          <div style="font-size:32px;" id="mapIcon">🗺️</div>
+          <div>Нальчик, ул. Шогенова, 50</div>
+          <div style="font-size:12px;color:var(--cyan);">Наведите мышь для взаимодействия</div>
+        </div>
+      </div>
+      <div class="contact-form-block reveal">
+        <h3>Оставить заявку</h3>
+        <div class="form-group">
+          <label class="form-label">Ваше имя *</label>
+          <input type="text" class="form-input" id="fName" placeholder="Иван Иванов">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Телефон *</label>
+          <input type="tel" class="form-input" id="fPhone" placeholder="+7 (928) 000-00-00">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-input" id="fEmail" placeholder="example@mail.ru">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сообщение</label>
+          <textarea class="form-textarea" id="fMsg" placeholder="Опишите, какое оборудование вас интересует..."></textarea>
+        </div>
+        <button class="btn-primary ripple-container" style="width:100%;justify-content:center;" onclick="submitForm()">
+          Отправить заявку
+        </button>
+        <div class="form-success" id="formSuccess">
+          ✅ Заявка успешно отправлена! Мы свяжемся с вами в ближайшее время.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" onclick="showPage('home'); return false;" style="margin-bottom:12px;display:inline-flex;">
+          Hozalar's <span style="color:var(--cyan);margin-left:4px;">Equipment</span>
+        </a>
+        <p>Профессиональное промышленное и хозяйственное оборудование в Нальчике и КБР. Работаем с 2016 года.</p>
+        <p style="margin-top:12px;font-size:13px;">📍 ул. Шогенова, 50, Нальчик, КБР</p>
+        <p style="font-size:13px;">📞 8 928 719-80-73</p>
+      </div>
+      <div class="footer-col">
+        <h4>Навигация</h4>
+        <a href="#" class="footer-link" onclick="showPage('home'); return false;">Главная</a>
+        <a href="#" class="footer-link" onclick="showPage('catalog'); return false;">Каталог</a>
+        <a href="#" class="footer-link" onclick="showPage('about'); return false;">О нас</a>
+        <a href="#" class="footer-link" onclick="showPage('contacts'); return false;">Контакты</a>
+      </div>
+      <div class="footer-col">
+        <h4>Категории</h4>
+        <a href="#" class="footer-link" onclick="showPage('catalog'); return false;">Промышленное</a>
+        <a href="#" class="footer-link" onclick="showPage('catalog'); return false;">Инструменты</a>
+        <a href="#" class="footer-link" onclick="showPage('catalog'); return false;">Складское</a>
+        <a href="#" class="footer-link" onclick="showPage('catalog'); return false;">Клининг</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2024 Hozalar's Equipment. Все права защищены.</span>
+      <span style="font-size:13px;">Нальчик, КБР 🇷🇺</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── Data ── */
+const products = [
+  { id:1, name:'Компрессор воздушный', cat:'industrial', emoji:'🔧', price:'28 900', desc:'Масляный поршневой компрессор 50 л, 2.2 кВт. Для производственных нужд.', badge:'new' },
+  { id:2, name:'Дрель ударная', cat:'tool', emoji:'🪛', price:'4 500', desc:'Профессиональная ударная дрель 1000 Вт с патроном 13 мм.', badge:'' },
+  { id:3, name:'Стеллаж металлический', cat:'storage', emoji:'🗄', price:'12 700', desc:'Стеллаж складской 5-полочный, нагрузка до 500 кг на полку.', badge:'' },
+  { id:4, name:'Мойка высокого давления', cat:'cleaning', emoji:'💧', price:'18 500', desc:'Профессиональная мойка 1800 Вт, давление 150 бар, бак 10 л.', badge:'new' },
+  { id:5, name:'Болгарка угловая', cat:'tool', emoji:'⚙️', price:'6 800', desc:'УШМ 125 мм, 1400 Вт, плавный пуск, защита от перегрева.', badge:'' },
+  { id:6, name:'Поддон деревянный', cat:'storage', emoji:'📦', price:'890', desc:'Деревянный складской поддон 1200×800 мм, ГОСТ. Упаковка 10 шт.', badge:'sale' },
+  { id:7, name:'Сварочный инвертор', cat:'industrial', emoji:'🔥', price:'14 200', desc:'Инвертор сварочный MMA 200А, электроды 1.6–5.0 мм.', badge:'' },
+  { id:8, name:'Пылесос промышленный', cat:'cleaning', emoji:'🌀', price:'9 300', desc:'Промышленный пылесос 30 л, мощность 1200 Вт, влажная/сухая уборка.', badge:'' },
+  { id:9, name:'Тележка складская', cat:'storage', emoji:'🛒', price:'3 200', desc:'Г/п 300 кг, 2 полки, стальная трубчатая конструкция.', badge:'' },
+  { id:10, name:'Перфоратор SDS+', cat:'tool', emoji:'🔨', price:'8 600', desc:'Перфоратор 1100 Вт, 5 Дж, три режима, SDS+ патрон.', badge:'new' },
+  { id:11, name:'Генератор бензиновый', cat:'industrial', emoji:'⚡', price:'42 000', desc:'Генератор 5 кВт, бак 25 л, автозапуск, AVR-стабилизатор.', badge:'' },
+  { id:12, name:'Швабра с отжимом', cat:'cleaning', emoji:'🧹', price:'1 200', desc:'Профессиональная швабра с отжимом 20 л для клининга.', badge:'' },
+];
+
+let currentCategory = 'all';
+
+function renderCatalog(items) {
+  const grid = document.getElementById('catalogGrid');
+  if (!items.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:64px 0;color:var(--gray-mid);font-size:16px;">Ничего не найдено 🔍</div>';
+    return;
+  }
+  grid.innerHTML = items.map((p, i) => `
+    <div class="product-card ripple-container" style="animation-delay:${i*0.05}s" data-cat="${p.cat}" onmouseenter="cardHover(this)" onmouseleave="cardLeave(this)">
+      <div class="product-img" style="font-size:64px;">
+        ${p.emoji}
+        ${p.badge === 'new' ? '<span class="badge-new">Новинка</span>' : ''}
+        ${p.badge === 'sale' ? '<span class="badge-sale">Акция</span>' : ''}
+      </div>
+      <div class="product-body">
+        <div class="product-cat">${catName(p.cat)}</div>
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-footer">
+          <div class="product-price">${p.price} ₽ <span>/ шт.</span></div>
+          <button class="btn-primary ripple-container" style="height:36px;padding:0 16px;font-size:14px;" onclick="addToCart(event,'${p.name}')">В корзину</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function catName(c) {
+  return {industrial:'Промышленное', tool:'Инструменты', storage:'Складское', cleaning:'Клининг'}[c] || c;
+}
+
+function filterCatalog() {
+  const q = document.getElementById('catalogSearch').value.toLowerCase();
+  let items = products.filter(p => currentCategory === 'all' || p.cat === currentCategory);
+  if (q) items = items.filter(p => p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+  renderCatalog(items);
+}
+
+function filterByCategory(cat, btn) {
+  currentCategory = cat;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterCatalog();
+}
+
+function cardHover(el) {
+  el.style.transform = 'translateY(-6px) scale(1.01)';
+}
+function cardLeave(el) {
+  el.style.transform = '';
+}
+
+function addToCart(e, name) {
+  e.stopPropagation();
+  const btn = e.target;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Добавлено';
+  btn.style.background = '#2ecc71';
+  btn.style.borderColor = '#2ecc71';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.background = '';
+    btn.style.borderColor = '';
+  }, 1500);
+}
+
+/* ── Navigation ── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === name);
+  });
+  window.scrollTo(0, 0);
+  if (name === 'catalog') { renderCatalog(products); }
+  initReveal();
+  if (name === 'about' || name === 'home') initCounters();
+}
+
+/* ── Typed text animation ── */
+const phrases = ['вашего бизнеса', 'производства', 'склада', 'клининга', 'строительства'];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+function typeNext() {
+  const el = document.getElementById('typedText');
+  if (!el) { setTimeout(typeNext, 100); return; }
+  const phrase = phrases[phraseIdx];
+  if (!deleting) {
+    el.textContent = phrase.slice(0, ++charIdx);
+    if (charIdx === phrase.length) { deleting = true; setTimeout(typeNext, 2000); return; }
+  } else {
+    el.textContent = phrase.slice(0, --charIdx);
+    if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+  }
+  setTimeout(typeNext, deleting ? 60 : 90);
+}
+typeNext();
+
+/* ── Counter animation ── */
+function animateCounter(el, target, duration = 1500) {
+  let start = 0;
+  const step = target / (duration / 16);
+  const timer = setInterval(() => {
+    start = Math.min(start + step, target);
+    el.textContent = Math.floor(start).toLocaleString('ru');
+    if (start >= target) clearInterval(timer);
+  }, 16);
+}
+function initCounters() {
+  setTimeout(() => {
+    document.querySelectorAll('[data-count]').forEach(el => {
+      if (el.closest('.page.active')) {
+        animateCounter(el, parseInt(el.dataset.count));
+      }
+    });
+  }, 300);
+}
+initCounters();
+
+/* ── Scroll reveal ── */
+function initReveal() {
+  setTimeout(() => {
+    const els = document.querySelectorAll('.page.active .reveal');
+    els.forEach((el, i) => {
+      setTimeout(() => {
+        el.classList.add('visible');
+      }, i * 120);
+    });
+  }, 100);
+}
+initReveal();
+
+window.addEventListener('scroll', () => {
+  const header = document.getElementById('mainHeader');
+  header.classList.toggle('scrolled', window.scrollY > 10);
+  const els = document.querySelectorAll('.page.active .reveal:not(.visible)');
+  els.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight - 80) el.classList.add('visible');
+  });
+});
+
+/* ── Custom cursor ── */
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  rx += (e.clientX - rx) * 0.15;
+  ry += (e.clientY - ry) * 0.15;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+});
+function animRing() {
+  requestAnimationFrame(animRing);
+  ring.style.left = (rx += (parseFloat(cursor.style.left || 0) - rx) * 0.12) + 'px';
+  ring.style.top = (ry += (parseFloat(cursor.style.top || 0) - ry) * 0.12) + 'px';
+}
+animRing();
+document.querySelectorAll('a, button, .nav-link, .feature-card, .product-card, .team-card, .contact-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '52px'; ring.style.height = '52px'; ring.style.opacity = '0.8';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '36px'; ring.style.height = '36px'; ring.style.opacity = '0.5';
+  });
+});
+
+/* ── Particles canvas ── */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+class Particle {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.r = Math.random() * 2 + 0.5;
+    this.vx = (Math.random() - 0.5) * 0.4;
+    this.vy = (Math.random() - 0.5) * 0.4;
+    this.alpha = Math.random() * 0.3 + 0.05;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(19,179,248,${this.alpha})`; ctx.fill();
+  }
+}
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+let mouseX = -999, mouseY = -999;
+document.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; });
+
+function animParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.update(); p.draw();
+    // Connect nearby particles
+    particles.forEach(q => {
+      const d = Math.hypot(p.x - q.x, p.y - q.y);
+      if (d < 100) {
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y);
+        ctx.strokeStyle = `rgba(19,179,248,${0.05 * (1 - d / 100)})`; ctx.stroke();
+      }
+    });
+    // React to mouse
+    const dm = Math.hypot(p.x - mouseX, p.y - mouseY);
+    if (dm < 120) {
+      const force = (120 - dm) / 120;
+      p.vx += (p.x - mouseX) / dm * force * 0.5;
+      p.vy += (p.y - mouseY) / dm * force * 0.5;
+    }
+  });
+  requestAnimationFrame(animParticles);
+}
+animParticles();
+
+/* ── Ripple effect ── */
+document.addEventListener('click', e => {
+  const el = e.target.closest('.ripple-container');
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-rect.left-size/2}px;top:${e.clientY-rect.top-size/2}px;`;
+  el.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 700);
+});
+
+/* ── Keyboard navigation ── */
+const hint = document.getElementById('kbHint');
+let hintTimer;
+document.addEventListener('keydown', e => {
+  const map = {'1':'home','2':'catalog','3':'about','4':'contacts'};
+  if (map[e.key]) { showPage(map[e.key]); showHint(); }
+  if (e.key === 'Escape') closeMobileNav();
+  // Arrow keys on catalog
+  if (e.key === 'ArrowRight' && document.getElementById('page-catalog').classList.contains('active')) {
+    const cats = ['all','industrial','tool','storage','cleaning'];
+    const idx = cats.indexOf(currentCategory);
+    const btn = document.querySelectorAll('.filter-btn')[(idx + 1) % cats.length];
+    if (btn) filterByCategory(cats[(idx + 1) % cats.length], btn);
+  }
+});
+function showHint() {
+  hint.classList.add('show');
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => hint.classList.remove('show'), 2500);
+}
+// Show hint briefly on load
+setTimeout(showHint, 1500);
+
+/* ── Floating shapes ── */
+function createFloatingShapes(containerId, count = 8) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement('div');
+    s.className = 'shape';
+    const size = Math.random() * 80 + 20;
+    s.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;bottom:-${size}px;animation-duration:${Math.random()*20+15}s;animation-delay:${Math.random()*10}s;opacity:${Math.random()*0.4+0.1}`;
+    c.appendChild(s);
+  }
+}
+createFloatingShapes('heroShapes', 10);
+createFloatingShapes('catalogShapes', 6);
+
+/* ── Hamburger ── */
+document.getElementById('hamburgerBtn').addEventListener('click', () => {
+  document.getElementById('mobileNav').classList.toggle('open');
+});
+function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+
+/* ── Contact form ── */
+function submitForm() {
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+  if (!name || !phone) {
+    ['fName','fPhone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.style.borderColor = 'var(--red)';
+        el.style.boxShadow = '0 0 0 2px rgba(255,79,100,0.1)';
+        setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2000);
+      }
+    });
+    return;
+  }
+  document.getElementById('formSuccess').style.display = 'block';
+  ['fName','fPhone','fEmail','fMsg'].forEach(id => document.getElementById(id).value = '');
+  setTimeout(() => document.getElementById('formSuccess').style.display = 'none', 4000);
+}
+
+/* ── Map interactive hover ── */
+const mapEl = document.getElementById('mapInteractive');
+if (mapEl) {
+  mapEl.addEventListener('mouseenter', () => {
+    mapEl.style.background = 'rgba(19,179,248,0.08)';
+    mapEl.style.borderColor = 'var(--cyan)';
+  });
+  mapEl.addEventListener('mousemove', e => {
+    const rect = mapEl.getBoundingClientRect();
+    const xPct = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    const yPct = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
+    mapEl.style.transform = `perspective(400px) rotateX(${-yPct}deg) rotateY(${xPct}deg) scale(1.02)`;
+  });
+  mapEl.addEventListener('mouseleave', () => {
+    mapEl.style.transform = '';
+    mapEl.style.background = '';
+    mapEl.style.borderColor = '';
+  });
+}
+
+/* ── Form input keyboard effects ── */
+document.querySelectorAll('.form-input, .form-textarea').forEach(input => {
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && input.tagName === 'INPUT') {
+      const inputs = Array.from(document.querySelectorAll('.form-input, .form-textarea'));
+      const idx = inputs.indexOf(input);
+      if (idx < inputs.length - 1) inputs[idx + 1].focus();
+      else submitForm();
+    }
+  });
+});
+
+/* ── Init ── */
+renderCatalog(products);
+</script>
+</body>
+</html>
